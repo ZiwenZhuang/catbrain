@@ -52,3 +52,7 @@ Calculate targets from the physical directory containing each link, including li
 ## Applying the layout
 
 Inspect existing storage, checkouts, and links first. Recognition alone does not require reorganizing files. When setup is requested, create the workspace and required links, ask about unresolved storage choices, and verify that links resolve correctly.
+
+## Compute resources
+
+Be aware of the development machine's compute resources before launching jobs. On a single-GPU desktop, run GPU-using jobs—such as rendering or local evaluation—one process at a time rather than in parallel.
