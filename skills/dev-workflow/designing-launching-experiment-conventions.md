@@ -20,6 +20,9 @@
 - Express pipeline behavior through configuration instead of editing code for each experiment.
 - Save relevant repository commit identifiers, Git status, and diffs in the run folder.
 - Git status and diffs do not archive untracked file contents; keep experiment logic Git-tracked.
+- When syncing code to a training cluster (or other remote run host), explicitly sync the repository's `.git` folder too so commit identifiers, Git status, and diffs are logged properly when training launches (e.g., `train.py`).
+  - Partial or subfolder uploads (such as `--upload <name> --subfolder <folder>` in [code-data-sync](code-data-sync/SKILL.md)) and sync rules that exclude dotfiles omit `.git`; sync it separately when using those.
+  - In a Git worktree, `.git` is a pointer file to the local main repository's gitdir and will not resolve on the remote host; keep the remote copy as a standalone Git checkout (not just that pointer file). Verify `git status` succeeds on the cluster before launching.
 
 ### Configuration
 
