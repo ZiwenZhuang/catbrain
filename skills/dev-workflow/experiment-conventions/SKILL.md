@@ -1,3 +1,8 @@
+---
+name: experiment-conventions
+description: Design, configure, and launch training runs and real-robot deployment experiments. Use when creating or running launch scripts, setting up experiment configs, checking per-run log folder contents (Git records, effective configs, checkpoints, TensorBoard events, ROS bags, provenance), spacing batched launches, syncing .git to training clusters, or isolating parallel agents.
+---
+
 # Experiment Design and Launching Conventions
 
 ## Scope
@@ -21,7 +26,7 @@
 - Save relevant repository commit identifiers, Git status, and diffs in the run folder.
 - Git status and diffs do not archive untracked file contents; keep experiment logic Git-tracked.
 - When syncing code to a training cluster (or other remote run host), explicitly sync the repository's `.git` folder too so commit identifiers, Git status, and diffs are logged properly when training launches (e.g., `train.py`).
-  - Partial or subfolder uploads (such as `--upload <name> --subfolder <folder>` in [code-data-sync](code-data-sync/SKILL.md)) and sync rules that exclude dotfiles omit `.git`; sync it separately when using those.
+  - Partial or subfolder uploads (such as `--upload <name> --subfolder <folder>` in [code-data-sync](../code-data-sync/SKILL.md)) and sync rules that exclude dotfiles omit `.git`; sync it separately when using those.
   - In a Git worktree, `.git` is a pointer file to the local main repository's gitdir and will not resolve on the remote host; keep the remote copy as a standalone Git checkout (not just that pointer file). Verify `git status` succeeds on the cluster before launching.
 
 ### Configuration
@@ -52,6 +57,7 @@ artifact without copying the model into every run folder.
 
 ## Launching Runs
 
+- **Before running a launch script, confirm it creates a new timestamped run folder and writes all [Required Contents](#required-contents)** (Git records, effective config with overrides, and model checkpoints and TensorBoard events for training, or provenance and ROS bags for deployment); fix any gaps before launching.
 - **Launch batched experiment variants one at a time, at least 2 seconds apart.** Most timestamps only reach second-level precision, so two launches started in the same second receive the same run name and resolve to the same run folder; the later launch then writes into the earlier run's folder and mixes two runs' records.
 - Confirm that a launch created its own new run folder, and that it is the one you expect, before starting the next launch.
 - Do not work around a colliding timestamp by reusing or merging a folder; a variant needs its own folder.
