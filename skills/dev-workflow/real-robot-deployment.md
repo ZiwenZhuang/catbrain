@@ -40,4 +40,4 @@ Before this, use dry runs to check activation, agent loading, and that robot-sid
 
 - When a run ends unexpectedly, don't assume it crashed. The user may have stopped it on purpose, for example with `pkill -9`, the e-stop, or by cutting the robot's power. Ask the user what happened before proposing a re-run.
 - If the logs show anything wrong (unexpected joint values, NaNs, missing sensor data, high latency, warnings), report it before suggesting another run.
-- Save logs to `deploy_logs/` as described in [dep-machine-layout.md](dep-machine-layout.md).
+- Save logs to `deploy_logs/` as described in [dep-machine-layout.md](dep-machine-layout.md); whenever moving or copying a training run to the robot or a deployment log folder off it, transfer the full run folder rather than single files (see [experiment-conventions/SKILL.md](experiment-conventions/SKILL.md)).

@@ -1,6 +1,6 @@
 ---
 name: experiment-conventions
-description: Design, configure, and launch training runs and real-robot deployment experiments. Use when creating or running launch scripts, setting up experiment configs, checking per-run log folder contents (Git records, effective configs, checkpoints, TensorBoard events, ROS bags, provenance), spacing batched launches, syncing .git to training clusters, or isolating parallel agents.
+description: Design, configure, launch, and transfer training runs and real-robot deployment experiments. Use when creating or running launch scripts, setting up experiment configs, checking per-run log folder contents (Git records, effective configs, checkpoints, TensorBoard events, ROS bags, provenance), spacing batched launches, syncing .git to training clusters, moving, copying, uploading, or downloading training runs (checkpoints) or deployment log folders, or isolating parallel agents.
 ---
 
 # Experiment Design and Launching Conventions
@@ -89,6 +89,16 @@ artifact without copying the model into every run folder.
 - Also include commands, feedback, and available sensor/debug topics relevant to the experiment.
 - After a run, check with `ros2 bag info` that the joint-state data, and any odometry data, are present with nonzero message counts, and that recorded odometry has its extrinsic in the bag or run metadata.
 - Keep the bag data and its metadata in the run folder.
+
+## Moving or Transferring Run Folders
+
+- **Treat each per-run folder as the unit of transfer—never move, copy, upload, or download single files out of it.** Whenever a training run (checkpoints) or a deployment log is moved or copied anywhere (between cluster, workstation, robot, or local storage/archives), preserve the run folder's directory structure and [Required Contents](#required-contents) together.
+- **Training run folders:** Never move or copy a standalone checkpoint file (`model_<iteration>.pt`) by itself. To save disk space, you may omit intermediate checkpoints and keep only the last checkpoint file, **but always include the rest of the run folder**:
+  - Configuration files (such as `params/*.yaml`)
+  - Training curve / TensorBoard event files (such as `events.out.tfevents.*`)
+  - Git logging files (such as `git/*.diff`, commit, and status records)
+- **Deployment log folders:** Always move or copy the full deployment run folder (such as `<timestamp>_<run_name>/`), keeping Git records (such as `git_status_*.txt`), deployment configuration and provenance (such as `deployment_info.yaml` and `policy_configs/`), and the complete `rosbag/` directory and metadata together rather than moving or copying individual bag or metadata files.
+- Prefer folder-level operations (such as [code-data-sync](../code-data-sync/SKILL.md), `rsync`, or directory-level `cp -r` / `mv`) over single-file transfers.
 
 ## Parallel Agents in Isolated Environments
 
